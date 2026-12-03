@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">git init
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A clean, interactive to-do list that saves tasks in your browser.">
+  <title>TaskFlow — To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="TaskFlow home"><span class="brand-mark">✓</span> taskflow</a>
+      <span class="local-label"><span class="status-dot"></span> Saved on this device</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">YOUR PERSONAL SPACE</p>
+      <h1>Make room for<br><span>what matters.</span></h1>
+      <p class="hero-copy">A little progress every day adds up to big results.</p>
+    </section>
+
+    <section class="task-panel" aria-label="Task manager">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">YOUR DAY, ORGANIZED</p>
+          <h2>My tasks <span id="task-count" class="count-pill">0</span></h2>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-copy"><span id="progress-label">0% complete</span><span id="progress-fraction">0/0</span></div>
+          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <label class="sr-only" for="task-input">Enter a task</label>
+        <input id="task-input" type="text" maxlength="120" placeholder="What needs to get done?" autocomplete="off">
+        <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter active" type="button" data-filter="all">All</button>
+          <button class="filter" type="button" data-filter="active">To do</button>
+          <button class="filter" type="button" data-filter="completed">Completed</button>
+        </div>
+        <button id="clear-completed" class="clear-button" type="button">Clear completed</button>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">✦</div>
+        <h3>Nothing on your list yet</h3>
+        <p>Add your first task and make today count.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Small steps. Strong momentum.</span>
+      <span>Built with HTML · CSS · JavaScript</span>
+    </footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
