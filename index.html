@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">git init
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A clean, interactive to-do list that saves tasks in your browser.">
-  <title>TaskFlow — To-Do List</title>
+  <meta name="description" content="TaskFlow Studio — Advanced List & Kanban Task Workspace with Pomodoro Focus Timer.">
+  <title>TaskFlow Studio — Advanced Task & Focus Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -12,58 +12,255 @@
 </head>
 <body>
   <main class="app-shell">
+    <!-- Topbar -->
     <header class="topbar">
-      <a class="brand" href="#" aria-label="TaskFlow home"><span class="brand-mark">✓</span> taskflow</a>
-      <span class="local-label"><span class="status-dot"></span> Saved on this device</span>
+      <a class="brand" href="#" aria-label="TaskFlow Studio home">
+        <span class="brand-mark">✓</span> taskflow <span class="studio-badge">STUDIO</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="local-label"><span class="status-dot"></span> Auto-saved</span>
+        <button id="export-btn" class="icon-btn" type="button" title="Export JSON backup">↓ Export</button>
+        <label for="import-input" class="icon-btn" title="Import JSON backup" tabindex="0">↑ Import</label>
+        <input id="import-input" type="file" accept=".json" class="sr-only">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
     </header>
 
-    <section class="hero">
-      <p class="eyebrow">YOUR PERSONAL SPACE</p>
-      <h1>Make room for<br><span>what matters.</span></h1>
-      <p class="hero-copy">A little progress every day adds up to big results.</p>
+    <!-- Active Pomodoro Focus Bar (Hidden until started) -->
+    <section id="focus-banner" class="focus-banner hidden" aria-live="polite">
+      <div class="focus-info">
+        <span class="focus-pill">🍅 FOCUS SESSION</span>
+        <strong id="focus-task-title">Working on task...</strong>
+      </div>
+      <div class="focus-controls">
+        <span id="focus-timer-display" class="timer-readout">25:00</span>
+        <button id="focus-pause-btn" class="focus-btn" type="button">Pause</button>
+        <button id="focus-reset-btn" class="focus-btn" type="button">Reset</button>
+        <button id="focus-close-btn" class="focus-btn danger" type="button" title="Close timer">✕</button>
+      </div>
     </section>
 
-    <section class="task-panel" aria-label="Task manager">
+    <!-- Hero & Live Metrics -->
+    <section class="hero">
+      <div class="hero-copy-wrap">
+        <p class="eyebrow">PERSONAL PRODUCTIVITY ENGINE</p>
+        <h1>Plan with clarity,<br><span>execute in flow.</span></h1>
+      </div>
+      <div class="stats-grid" aria-label="Workspace statistics">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value text-blue" id="stat-progress">0</span>
+          <span class="stat-label">In Progress</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value text-red" id="stat-overdue">0</span>
+          <span class="stat-label">Overdue</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value text-green" id="stat-pomodoros">0</span>
+          <span class="stat-label">Focus Sessions</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Panel -->
+    <section class="task-panel" aria-label="Task workspace">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">YOUR DAY, ORGANIZED</p>
-          <h2>My tasks <span id="task-count" class="count-pill">0</span></h2>
+          <p class="eyebrow">WORKSPACE</p>
+          <h2>My Tasks <span id="task-count" class="count-pill">0</span></h2>
         </div>
-        <div class="progress-wrap">
-          <div class="progress-copy"><span id="progress-label">0% complete</span><span id="progress-fraction">0/0</span></div>
-          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+
+        <div class="heading-right">
+          <!-- View Switcher -->
+          <div class="view-switcher" role="group" aria-label="Switch workspace view">
+            <button type="button" class="view-btn active" data-view="list">☰ List</button>
+            <button type="button" class="view-btn" data-view="board">⊞ Board</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-copy">
+              <span id="progress-label">0% done</span>
+              <span id="progress-fraction">0/0</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-bar" class="progress-bar"></div>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- Task Creation Form -->
       <form id="task-form" class="task-form">
-        <label class="sr-only" for="task-input">Enter a task</label>
-        <input id="task-input" type="text" maxlength="120" placeholder="What needs to get done?" autocomplete="off">
-        <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
+        <div class="form-main-row">
+          <label class="sr-only" for="task-input">Enter a task</label>
+          <input id="task-input" type="text" maxlength="140" placeholder="What needs to be accomplished? (Press 'N')..." autocomplete="off">
+          <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add Task</button>
+        </div>
+        <div class="form-meta-row">
+          <div class="meta-group">
+            <label for="task-priority">Priority:</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="meta-group">
+            <label for="task-category">Tag:</label>
+            <select id="task-category">
+              <option value="Development">Development</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="meta-group">
+            <label for="task-date">Due:</label>
+            <input id="task-date" type="date">
+          </div>
+          <div class="meta-group">
+            <label for="task-repeat">Repeat:</label>
+            <select id="task-repeat">
+              <option value="none" selected>None</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
       </form>
 
-      <div class="toolbar">
+      <!-- Search & Sort Controls -->
+      <div class="controls-bar">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="search-input" type="search" placeholder="Search tasks, tags, or priorities (Press '/')...">
+        </div>
+        <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+          <option value="manual">Sort: Custom Order</option>
+          <option value="newest">Sort: Newest First</option>
+          <option value="priority">Sort: Highest Priority</option>
+          <option value="dueDate">Sort: Earliest Due Date</option>
+        </select>
+      </div>
+
+      <!-- Filter Bar (List View) -->
+      <div id="list-toolbar" class="toolbar">
         <div class="filters" role="group" aria-label="Filter tasks">
           <button class="filter active" type="button" data-filter="all">All</button>
-          <button class="filter" type="button" data-filter="active">To do</button>
-          <button class="filter" type="button" data-filter="completed">Completed</button>
+          <button class="filter" type="button" data-filter="todo">To Do</button>
+          <button class="filter" type="button" data-filter="inprogress">In Progress</button>
+          <button class="filter" type="button" data-filter="done">Completed</button>
+          <button class="filter" type="button" data-filter="high">High Priority</button>
         </div>
         <button id="clear-completed" class="clear-button" type="button">Clear completed</button>
       </div>
 
+      <!-- LIST VIEW CONTAINER -->
       <ul id="task-list" class="task-list" aria-live="polite"></ul>
-      <div id="empty-state" class="empty-state">
+
+      <!-- KANBAN BOARD CONTAINER -->
+      <div id="kanban-board" class="kanban-board hidden">
+        <div class="kanban-col" data-status="todo">
+          <div class="col-header">
+            <span>📌 To Do</span>
+            <span class="col-count" id="count-todo">0</span>
+          </div>
+          <div class="col-dropzone" id="col-todo"></div>
+        </div>
+        <div class="kanban-col" data-status="inprogress">
+          <div class="col-header">
+            <span>⚡ In Progress</span>
+            <span class="col-count" id="count-inprogress">0</span>
+          </div>
+          <div class="col-dropzone" id="col-inprogress"></div>
+        </div>
+        <div class="kanban-col" data-status="done">
+          <div class="col-header">
+            <span>✅ Done</span>
+            <span class="col-count" id="count-done">0</span>
+          </div>
+          <div class="col-dropzone" id="col-done"></div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
         <div class="empty-icon">✦</div>
-        <h3>Nothing on your list yet</h3>
-        <p>Add your first task and make today count.</p>
+        <h3>Your workspace is clear</h3>
+        <p>Add a task above or press <strong>N</strong> to start planning.</p>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Small steps. Strong momentum.</span>
-      <span>Built with HTML · CSS · JavaScript</span>
+      <span>Shortcuts: <strong>N</strong> New · <strong>/</strong> Search · <strong>B</strong> Toggle Board/List</span>
+      <span>TaskFlow Studio · Built for high-output workflows</span>
     </footer>
   </main>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Edit Task Details</h3>
+        <button id="close-modal" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="edit-form" class="modal-form">
+        <input type="hidden" id="edit-id">
+        <label class="field-label">Task Title
+          <input id="edit-text" type="text" maxlength="140" required>
+        </label>
+        <div class="modal-grid">
+          <label class="field-label">Status
+            <select id="edit-status">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <label class="field-label">Priority
+            <select id="edit-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label class="field-label">Tag
+            <select id="edit-category">
+              <option value="Development">Development</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </label>
+          <label class="field-label">Due Date
+            <input id="edit-date" type="date">
+          </label>
+          <label class="field-label">Repeat
+            <select id="edit-repeat">
+              <option value="none">None</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-edit" class="btn-secondary">Cancel</button>
+          <button type="submit" class="add-button">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive Toast with Undo Support -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-undo" class="toast-undo hidden" type="button">Undo</button>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>

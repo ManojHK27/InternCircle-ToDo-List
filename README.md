@@ -2,41 +2,46 @@
 
 A responsive task manager built with HTML, CSS and vanilla JavaScript for the InternCircle internship project.
 
-## Features
-- Add tasks using the Add Task button or Enter key
-- Mark tasks as completed or active
-- Delete individual tasks
-- Filter tasks: All, To do and Completed
-- Clear all completed tasks
-- Automatically save and restore tasks with browser LocalStorage
-- Progress indicator and responsive mobile layout
+# ✓ TaskFlow Pro — Advanced Task Workspace
 
-## Run locally
-1. Download or clone this project.
-2. Open the project folder in VS Code.
-3. Open `index.html` in a browser, or use the VS Code Live Server extension.
-4. Add a task and refresh the page to verify that it remains saved.
+A clean, responsive, and dependency-free productivity web application built with **HTML5**, **CSS3**, and **Vanilla JavaScript**. TaskFlow Pro upgrades a classic to-do list into a full-featured personal task workspace with priorities, subtasks, analytics, drag-and-drop ordering, and JSON data portability.
 
-## Technologies
-- HTML5
-- CSS3
-- JavaScript (DOM manipulation and event listeners)
-- Browser Web Storage API (`localStorage`)
+---
 
-## How LocalStorage works
-Tasks are stored as a JSON string under the key `taskflow_tasks_v1`.
-- `localStorage.getItem()` loads saved tasks.
-- `localStorage.setItem()` saves the updated task list.
-- `JSON.parse()` converts the saved string into JavaScript data.
-- `JSON.stringify()` converts the task array into a string for storage.
+## ✨ Key Features
 
-LocalStorage is scoped to the website's origin and browser profile. Clearing browser site data can remove the saved tasks.
+- **Rich Task Metadata**: Assign **Priority Levels** (`Low`, `Medium`, `High`), **Categories** (`Work`, `Personal`, `Study`, `Urgent`), and **Due Dates** with automatic *Due Today* and *Overdue* indicators.
+- **Nested Checklists (Subtasks)**: Break complex tasks down into actionable steps with real-time completion counters.
+- **Inline Modal Editing**: Click the edit (`✎`) button on any task to update its title, priority, category, or deadline.
+- **Live Analytics & Progress Tracking**: Real-time summary cards for *Total*, *In Progress*, *Overdue*, and *Completed* tasks alongside a dynamic progress bar.
+- **Instant Search, Filter & Sort**:
+  - Search tasks by keyword or tag in real time.
+  - Filter by `All`, `To Do`, `Completed`, or `High Priority`.
+  - Sort by `Custom Order`, `Newest First`, `Highest Priority`, or `Due Date`.
+- **Drag-and-Drop Reordering**: Reorder tasks effortlessly using the drag handle (`⋮⋮`) in Custom sort mode.
+- **Dark & Light Mode**: Seamless theme switching with preferences persisted in `localStorage`.
+- **JSON Backup & Restore**: Export your workspace to a `.json` file or import backups across browsers/devices.
+- **Keyboard Shortcuts**:
+  - `N` — Focus the new task input
+  - `/` — Focus the search bar
+  - `Esc` — Close modal or unfocus input
 
-## Project structure
-```
-InternCircle_Project_02_Todo_List/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
+---
+
+
+##vercel link
+https://interncircle-todo-list.vercel.app/
+
+
+---
+
+## 🗂️ Project Structure
+
+```text
+taskflow-pro/
+├── index.html      # Semantic HTML5 markup & edit modal structure
+├── style.css       # Responsive styling, CSS custom properties & dark theme
+├── script.js       # State management, CRUD, drag-and-drop & localStorage sync
+└── README.md       # Project documentation
+---
+
