@@ -446,7 +446,7 @@ h1 span { color: var(--blue); }
 
 .clear-button:hover { color: var(--red); }
 
-/* Task Cards with Subtle Cursor Spotlight */
+/* Task Cards */
 .task-list {
   display: grid;
   gap: 10px;
