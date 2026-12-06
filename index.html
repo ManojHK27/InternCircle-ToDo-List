@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TaskFlow Studio — Advanced List & Kanban Task Workspace with Pomodoro Focus Timer.">
   <title>TaskFlow Studio — Advanced Task & Focus Workspace</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white'>✓</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="app-shell">
@@ -26,7 +27,7 @@
       </div>
     </header>
 
-    <!-- Active Pomodoro Focus Bar (Hidden until started) -->
+    <!-- Active Pomodoro Focus Bar -->
     <section id="focus-banner" class="focus-banner hidden" aria-live="polite">
       <div class="focus-info">
         <span class="focus-pill">🍅 FOCUS SESSION</span>
@@ -77,8 +78,8 @@
         <div class="heading-right">
           <!-- View Switcher -->
           <div class="view-switcher" role="group" aria-label="Switch workspace view">
-            <button type="button" class="view-btn active" data-view="list">☰ List</button>
-            <button type="button" class="view-btn" data-view="board">⊞ Board</button>
+            <button type="button" class="view-btn active" data-view="list" aria-pressed="true">☰ List</button>
+            <button type="button" class="view-btn" data-view="board" aria-pressed="false">⊞ Board</button>
           </div>
 
           <div class="progress-wrap">
@@ -136,7 +137,8 @@
       <!-- Search & Sort Controls -->
       <div class="controls-bar">
         <div class="search-box">
-          <span class="search-icon">⌕</span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <label class="sr-only" for="search-input">Search tasks</label>
           <input id="search-input" type="search" placeholder="Search tasks, tags, or priorities (Press '/')...">
         </div>
         <select id="sort-select" class="sort-select" aria-label="Sort tasks">
@@ -261,6 +263,6 @@
     <button id="toast-undo" class="toast-undo hidden" type="button">Undo</button>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
