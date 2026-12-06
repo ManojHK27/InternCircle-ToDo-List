@@ -144,7 +144,6 @@ function startFocusSession(task) {
   focusTaskTitle.textContent = task.text;
   focusBanner.classList.remove("hidden");
 
-  // Move task to In Progress automatically if currently To Do
   if (task.status === "todo") {
     updateTaskStatus(task.id, "inprogress", false);
   }
@@ -211,7 +210,7 @@ function addTask(text, priority, category, dueDate, repeat) {
   tasks.unshift({
     id: generateId(),
     text: clean,
-    status: "todo", // 'todo' | 'inprogress' | 'done'
+    status: "todo",
     priority: priority || "medium",
     category: category || "Development",
     dueDate: dueDate || "",
@@ -240,7 +239,6 @@ function updateTaskStatus(id, newStatus, notify = true) {
   const target = tasks.find(t => t.id === id);
   if (!target) return;
 
-  // Handle Recurring Task Generation when marked Done
   if (newStatus === "done" && target.status !== "done" && target.repeat && target.repeat !== "none") {
     const nextTask = {
       ...target,
@@ -481,4 +479,310 @@ function createListItem(task) {
   const text = document.createElement("span");
   text.className = "task-text";
   text.textContent = task.text;
-  content
+  content.append(text, buildBadges(task));
+
+  const actions = document.createElement("div");
+  actions.className = "task-actions";
+
+  const focusBtn = document.createElement("button");
+  focusBtn.type = "button";
+  focusBtn.className = "action-btn";
+  focusBtn.title = "Start 25m Focus Timer";
+  focusBtn.textContent = "▶ Focus";
+  focusBtn.addEventListener("click", () => startFocusSession(task));
+
+  const subBtn = document.createElement("button");
+  subBtn.type = "button";
+  subBtn.className = "action-btn";
+  subBtn.title = "Subtasks";
+  subBtn.textContent = expandedTaskIds.has(task.id) ? "▴" : "▾";
+  subBtn.addEventListener("click", () => {
+    if (expandedTaskIds.has(task.id)) expandedTaskIds.delete(task.id);
+    else expandedTaskIds.add(task.id);
+    render();
+  });
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "action-btn";
+  editBtn.title = "Edit";
+  editBtn.textContent = "✎";
+  editBtn.addEventListener("click", () => openEditModal(task));
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "action-btn delete";
+  delBtn.title = "Delete";
+  delBtn.innerHTML = "&times;";
+  delBtn.addEventListener("click", () => deleteTask(task.id));
+
+  actions.append(focusBtn, subBtn, editBtn, delBtn);
+  main.append(handle, check, content, actions);
+  item.appendChild(main);
+
+  // Subtasks Drawer
+  const drawer = document.createElement("div");
+  drawer.className = `subtasks-drawer${expandedTaskIds.has(task.id) ? "" : " hidden"}`;
+
+  const subList = document.createElement("ul");
+  subList.className = "subtask-list";
+  (task.subtasks || []).forEach(sub => {
+    const li = document.createElement("li");
+    li.className = `subtask-item${sub.completed ? " done" : ""}`;
+    const lbl = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = sub.completed;
+    cb.addEventListener("change", () => toggleSubtask(task.id, sub.id));
+    const sp = document.createElement("span");
+    sp.textContent = sub.text;
+    lbl.append(cb, sp);
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "action-btn delete";
+    rm.innerHTML = "&times;";
+    rm.addEventListener("click", () => deleteSubtask(task.id, sub.id));
+
+    li.append(lbl, rm);
+    subList.appendChild(li);
+  });
+
+  const subForm = document.createElement("form");
+  subForm.className = "subtask-form";
+  const subIn = document.createElement("input");
+  subIn.type = "text";
+  subIn.placeholder = "Add a subtask step...";
+  const subAdd = document.createElement("button");
+  subAdd.type = "submit";
+  subAdd.textContent = "Add";
+  subForm.append(subIn, subAdd);
+  subForm.addEventListener("submit", e => {
+    e.preventDefault();
+    addSubtask(task.id, subIn.value);
+  });
+
+  drawer.append(subList, subForm);
+  item.appendChild(drawer);
+  return item;
+}
+
+// Render Kanban Card
+function createKanbanCard(task) {
+  const card = document.createElement("div");
+  card.className = `kanban-card ${task.status}`;
+  card.draggable = true;
+
+  card.addEventListener("dragstart", () => {
+    draggedTaskId = task.id;
+    card.style.opacity = "0.5";
+  });
+  card.addEventListener("dragend", () => {
+    draggedTaskId = null;
+    card.style.opacity = "1";
+  });
+
+  const top = document.createElement("div");
+  top.className = "kanban-card-top";
+  const title = document.createElement("span");
+  title.className = "kanban-card-title";
+  title.textContent = task.text;
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "action-btn";
+  editBtn.textContent = "✎";
+  editBtn.addEventListener("click", () => openEditModal(task));
+  top.append(title, editBtn);
+
+  const badges = buildBadges(task);
+
+  const footer = document.createElement("div");
+  footer.className = "kanban-card-footer";
+
+  const focusBtn = document.createElement("button");
+  focusBtn.type = "button";
+  focusBtn.className = "action-btn";
+  focusBtn.textContent = "▶ Focus";
+  focusBtn.addEventListener("click", () => startFocusSession(task));
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "action-btn delete";
+  delBtn.innerHTML = "&times;";
+  delBtn.addEventListener("click", () => deleteTask(task.id));
+
+  footer.append(focusBtn, delBtn);
+  card.append(top, badges, footer);
+  return card;
+}
+
+// Main Render Pipeline
+function render() {
+  const today = new Date().toISOString().split("T")[0];
+
+  let visible = tasks.filter(t => {
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const match =
+        t.text.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        t.priority.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    if (currentView === "list") {
+      if (currentFilter === "todo" && t.status !== "todo") return false;
+      if (currentFilter === "inprogress" && t.status !== "inprogress") return false;
+      if (currentFilter === "done" && t.status !== "done") return false;
+      if (currentFilter === "high" && t.priority !== "high") return false;
+    }
+    return true;
+  });
+
+  if (sortBy === "newest") {
+    visible = [...visible].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  } else if (sortBy === "priority") {
+    visible = [...visible].sort((a, b) => PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority]);
+  } else if (sortBy === "dueDate") {
+    visible = [...visible].sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+  }
+
+  if (currentView === "list") {
+    taskList.classList.remove("hidden");
+    listToolbar.classList.remove("hidden");
+    kanbanBoard.classList.add("hidden");
+    taskList.replaceChildren(...visible.map(createListItem));
+    emptyState.classList.toggle("hidden", visible.length > 0);
+  } else {
+    taskList.classList.add("hidden");
+    listToolbar.classList.add("hidden");
+    emptyState.classList.add("hidden");
+    kanbanBoard.classList.remove("hidden");
+
+    const cols = {
+      todo: visible.filter(t => t.status === "todo"),
+      inprogress: visible.filter(t => t.status === "inprogress"),
+      done: visible.filter(t => t.status === "done")
+    };
+
+    document.getElementById("col-todo").replaceChildren(...cols.todo.map(createKanbanCard));
+    document.getElementById("col-inprogress").replaceChildren(...cols.inprogress.map(createKanbanCard));
+    document.getElementById("col-done").replaceChildren(...cols.done.map(createKanbanCard));
+
+    document.getElementById("count-todo").textContent = cols.todo.length;
+    document.getElementById("count-inprogress").textContent = cols.inprogress.length;
+    document.getElementById("count-done").textContent = cols.done.length;
+  }
+
+  const total = tasks.length;
+  const doneCount = tasks.filter(t => t.status === "done").length;
+  const inProgCount = tasks.filter(t => t.status === "inprogress").length;
+  const overdueCount = tasks.filter(t => t.status !== "done" && t.dueDate && t.dueDate < today).length;
+  const totalPomodoros = tasks.reduce((sum, t) => sum + (t.pomodoros || 0), 0);
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+  taskCount.textContent = visible.length;
+  statTotal.textContent = total;
+  statProgress.textContent = inProgCount;
+  statOverdue.textContent = overdueCount;
+  statPomodoros.textContent = totalPomodoros;
+
+  progressLabel.textContent = `${pct}% done`;
+  progressFraction.textContent = `${doneCount}/${total}`;
+  progressBar.style.width = `${pct}%`;
+
+  document.querySelectorAll(".filter").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+  });
+  document.querySelectorAll(".view-btn").forEach(btn => {
+    const isActive = btn.dataset.view === currentView;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+// Event Bindings
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  addTask(input.value, priorityInput.value, categoryInput.value, dateInput.value, repeatInput.value);
+});
+
+searchInput.addEventListener("input", e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+sortSelect.addEventListener("change", e => {
+  sortBy = e.target.value;
+  render();
+});
+
+document.querySelectorAll(".filter").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.querySelectorAll(".view-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentView = btn.dataset.view;
+    render();
+  });
+});
+
+clearCompletedButton.addEventListener("click", clearCompleted);
+
+// Export & Import JSON
+exportBtn.addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `taskflow-studio-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Workspace exported as JSON.");
+});
+
+importInput.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!Array.isArray(parsed)) throw new Error("Invalid");
+      tasks = parsed;
+      saveTasks();
+      render();
+      showToast(`Restored ${tasks.length} tasks from backup.`);
+    } catch {
+      showToast("Invalid JSON backup file.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+// Keyboard Shortcuts
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    if (e.key === "Escape") {
+      document.activeElement.blur();
+      closeEditModal();
+    }
+    return;
+  }
+  if (e.key === "/") {
+    e.preventDefault();
+    searchInput.focus();
+  } else if (e.key.toLowerCase() === "n") {
+    e.preventDefault();
+    input.focus();
+  } else if (e.key.toLowerCase() === "b") {
+    e.preventDefault();
+    currentView = currentView === "list" ? "board" : "list";
+    render();
+  }
+});
